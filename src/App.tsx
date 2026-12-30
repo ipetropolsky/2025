@@ -144,27 +144,64 @@ const SLIDE_VARIANTS = {
   exit: (direction: number) => ({ opacity: 0, x: direction * -100 }),
 };
 
-const SWING_VARIANTS = {
-  bob: { y: [0, -18, 0] },
-  tilt: { rotate: [-12, 12, -12] },
-};
-
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
-// У каждого эмодзи zoom и случайное покачивание или наклон: одна анимация основная, другая замедлена в 5–10 раз
-const createDecorationMotion = () => {
-  const swing = Math.random() < 0.5 ? 'bob' : 'tilt';
-  const zoomIsMain = Math.random() < 0.5;
-  const mainDuration = randomBetween(2, 4);
-  const slowDuration = mainDuration * randomBetween(5, 10);
-  const swingKey = swing === 'bob' ? 'y' : 'rotate';
-  return {
-    animate: { scale: [1, 1.2, 1], ...SWING_VARIANTS[swing] },
-    transition: {
-      scale: { duration: zoomIsMain ? mainDuration : slowDuration, repeat: Infinity },
-      [swingKey]: { duration: zoomIsMain ? slowDuration : mainDuration, repeat: Infinity },
-    },
-  };
+type MotionKind = 'sway' | 'levitate' | 'zoom';
+
+// Явная амплитуда и длительность одного цикла для каждой анимации
+const MOTION_BASE = {
+  sway: { amplitude: 12, duration: 3.5 }, // градусы, как стрелка метронома
+  levitate: { amplitude: 18, duration: 6 }, // пиксели, плавное парение
+  zoom: { amplitude: 0.12, duration: 3 }, // доля от исходного размера
+};
+
+// Основная анимация выражена явно, вторая и третья спокойнее и медленнее
+const MOTION_RANKS = [
+  { amplitude: 1, duration: 1 },
+  { amplitude: 0.4, duration: 2.5 },
+  { amplitude: 0.2, duration: 4 },
+];
+
+const MOTION_ORDERS: MotionKind[][] = [
+  ['sway', 'levitate', 'zoom'],
+  ['sway', 'zoom', 'levitate'],
+  ['levitate', 'sway', 'zoom'],
+  ['levitate', 'zoom', 'sway'],
+  ['zoom', 'sway', 'levitate'],
+  ['zoom', 'levitate', 'sway'],
+];
+
+const shuffle = <T,>(items: T[]): T[] => {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+
+const buildDecorationMotion = (order: MotionKind[]) => {
+  const animate: Record<string, number[]> = {};
+  const transition: Record<string, object> = {};
+  const keys = { sway: 'rotate', levitate: 'y', zoom: 'scale' } as const;
+  order.forEach((kind, rank) => {
+    const base = MOTION_BASE[kind];
+    const amplitude = base.amplitude * MOTION_RANKS[rank].amplitude;
+    animate[keys[kind]] =
+      kind === 'sway' ? [-amplitude, amplitude, -amplitude] : kind === 'levitate' ? [0, -amplitude, 0] : [1, 1 + amplitude, 1];
+    transition[keys[kind]] = {
+      duration: base.duration * MOTION_RANKS[rank].duration * randomBetween(0.9, 1.15),
+      repeat: Infinity,
+      ease: 'easeInOut',
+    };
+  });
+  return { animate, transition };
+};
+
+// Каждому эмодзи достаётся своя уникальная комбинация порядка анимаций, пока их хватает
+const createDecorationMotions = (count: number) => {
+  const orders = shuffle(MOTION_ORDERS);
+  return Array.from({ length: count }, (_, index) => buildDecorationMotion(orders[index % orders.length]));
 };
 
 const DECORATIONS = [
@@ -175,7 +212,7 @@ const DECORATIONS = [
 
 // Боковые эмодзи показываем только там, где поля свободны от центральной колонки
 const AnimatedDecorations = () => {
-  const [motions] = useState(() => DECORATIONS.map(createDecorationMotion));
+  const [motions] = useState(() => createDecorationMotions(DECORATIONS.length));
 
   return (
     <>
@@ -185,10 +222,11 @@ const AnimatedDecorations = () => {
         </motion.div>
       ))}
       <motion.div
-        animate={{ scale: [1, 1.25, 1], rotate: [0, 360] }}
+        animate={{ rotate: [0, 360], y: [0, -7, 0], scale: [1, 1.03, 1] }}
         transition={{
-          scale: { duration: 3, repeat: Infinity },
           rotate: { duration: 30, repeat: Infinity, ease: 'linear' },
+          y: { duration: 15, repeat: Infinity, ease: 'easeInOut' },
+          scale: { duration: 11, repeat: Infinity, ease: 'easeInOut' },
         }}
         className="absolute bottom-10 left-10 text-6xl opacity-30"
       >
