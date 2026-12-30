@@ -134,14 +134,14 @@ const AnimatedDecorations = () => (
     <motion.div
       animate={{ y: [0, -15, 0] }}
       transition={{ duration: 3.5, repeat: Infinity }}
-      className="absolute top-[36%] left-6 hidden text-6xl opacity-30 lg:block"
+      className="absolute top-[36%] left-[10%] hidden text-6xl opacity-30 lg:block"
     >
       👾
     </motion.div>
     <motion.div
       animate={{ rotate: [-10, 10, -10] }}
       transition={{ duration: 3, repeat: Infinity }}
-      className="absolute top-[62%] left-12 hidden text-6xl opacity-30 lg:block"
+      className="absolute top-[62%] left-[14%] hidden text-6xl opacity-30 lg:block"
     >
       🥂
     </motion.div>
@@ -162,7 +162,7 @@ const AnimatedDecorations = () => (
     <motion.div
       animate={{ scale: [1, 1.15, 1] }}
       transition={{ duration: 2.5, repeat: Infinity }}
-      className="absolute top-1/2 right-8 hidden text-6xl opacity-30 lg:block"
+      className="absolute top-1/2 right-[11%] hidden text-6xl opacity-30 lg:block"
     >
       🦾
     </motion.div>
@@ -379,6 +379,8 @@ export default function App() {
     } else if (currentStep > 0) {
       setDirection(-1);
       setCurrentStep(prev => prev - 1);
+    } else {
+      setShowWelcome(true);
     }
   };
 
@@ -566,10 +568,10 @@ export default function App() {
         {/* Декоративные элементы */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-10 left-10 text-6xl opacity-20">✨</div>
-          <div className="absolute top-[36%] left-6 hidden text-6xl opacity-20 xl:block">👾</div>
-          <div className="absolute top-[62%] left-12 hidden text-6xl opacity-20 xl:block">🥂</div>
+          <div className="absolute top-[36%] left-[10%] hidden text-6xl opacity-20 xl:block">👾</div>
+          <div className="absolute top-[62%] left-[14%] hidden text-6xl opacity-20 xl:block">🥂</div>
           <div className="absolute top-20 right-20 text-6xl opacity-20">🎁</div>
-          <div className="absolute top-1/2 right-8 hidden text-6xl opacity-20 xl:block">🦾</div>
+          <div className="absolute top-1/2 right-[11%] hidden text-6xl opacity-20 xl:block">🦾</div>
           <div className="absolute bottom-20 left-20 text-6xl opacity-20">❄️</div>
           <div className="absolute bottom-10 right-10 text-6xl opacity-20">🎄</div>
         </div>
@@ -748,7 +750,6 @@ export default function App() {
               <div className="flex justify-between items-center mt-12">
                 <button
                   onClick={handlePrev}
-                  disabled={currentStep === 0}
                   className="pixel-button bg-[#5a5aa8] hover:bg-[#7070b8] disabled:opacity-30 disabled:cursor-not-allowed text-white px-6 py-4 border-4 border-[#c8c8e0] transition-all hover:scale-105"
                 >
                   {'<'} Назад
