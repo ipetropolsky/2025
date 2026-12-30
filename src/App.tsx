@@ -66,13 +66,15 @@ const QUESTIONS: Question[] = [
 ];
 
 const PREVIOUS_YEAR_STORAGE_KEY = 'yearReview2025';
-const PREVIOUS_YEAR_URL = '/2025/';
+const PREVIOUS_YEAR_PATH = '/2025/';
 
-const hasPreviousYearData = (): boolean => {
+// В LS лежит тот же base64, что и в ?data=, поэтому ссылка ведёт сразу на результаты
+const getPreviousYearUrl = (): string | null => {
   try {
-    return localStorage.getItem(PREVIOUS_YEAR_STORAGE_KEY) !== null;
+    const saved = localStorage.getItem(PREVIOUS_YEAR_STORAGE_KEY);
+    return saved === null ? null : `${PREVIOUS_YEAR_PATH}?data=${saved}`;
   } catch {
-    return false;
+    return null;
   }
 };
 
@@ -207,7 +209,7 @@ export default function App() {
   const [userName, setUserName] = useState<string>('');
   const [showWelcome, setShowWelcome] = useState(true);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [showPreviousYearLink] = useState(hasPreviousYearData);
+  const [previousYearUrl] = useState(getPreviousYearUrl);
   const [isBannerOpen, setIsBannerOpen] = useState(false);
   const [bannerSparkTop, setBannerSparkTop] = useState(0);
   const welcomeColumnRef = useRef<HTMLDivElement>(null);
@@ -233,10 +235,10 @@ export default function App() {
   }, [isBannerOpen]);
 
   useEffect(() => {
-    if (!showPreviousYearLink) return;
+    if (!previousYearUrl) return;
     const timer = window.setTimeout(() => setIsBannerOpen(true), 2000);
     return () => window.clearTimeout(timer);
-  }, [showPreviousYearLink]);
+  }, [previousYearUrl]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -637,7 +639,7 @@ export default function App() {
                   <motion.div ref={bannerRef} variants={BANNER_CRT_VARIANTS} className="previous-year-banner">
                     <div className="previous-year-banner__text">
                       Похоже, тут{' '}
-                      <a href={PREVIOUS_YEAR_URL} className="previous-year-banner__link">
+                      <a href={previousYearUrl ?? PREVIOUS_YEAR_PATH} className="previous-year-banner__link">
                         ваши итоги 2025
                       </a>
                       <span className="previous-year-banner__note">(это не точно)</span>
