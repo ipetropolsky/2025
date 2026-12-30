@@ -121,6 +121,13 @@ const BANNER_CRT_VARIANTS = {
   },
 };
 
+// Направление берём через custom, чтобы уходящий экран тоже получил актуальное значение
+const SLIDE_VARIANTS = {
+  enter: (direction: number) => ({ opacity: 0, x: direction * 100 }),
+  center: { opacity: 1, x: 0 },
+  exit: (direction: number) => ({ opacity: 0, x: direction * -100 }),
+};
+
 const SWING_VARIANTS = {
   bob: { y: [0, -18, 0] },
   tilt: { rotate: [-12, 12, -12] },
@@ -386,6 +393,7 @@ export default function App() {
       setDirection(-1);
       setCurrentStep(prev => prev - 1);
     } else {
+      setDirection(-1);
       setShowWelcome(true);
     }
   };
@@ -459,6 +467,7 @@ export default function App() {
 
   const handleNameSubmit = () => {
     if (userName.trim()) {
+      setDirection(1);
       setShowWelcome(false);
       saveToLocalStorage();
     }
@@ -477,7 +486,7 @@ export default function App() {
 
 
         <div ref={welcomeColumnRef} className="w-full max-w-3xl relative z-10">
-          <AnimatePresence>
+          <AnimatePresence initial={false}>
             {isBannerOpen && (
               <motion.div initial="off" animate="on" exit="exit" className="relative">
                 <motion.div variants={BANNER_SLOT_VARIANTS} className="previous-year-slot">
@@ -517,9 +526,9 @@ export default function App() {
           </AnimatePresence>
 
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            initial={direction < 0 ? { opacity: 0, x: -100 } : { opacity: 0, y: 50 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ duration: direction < 0 ? 0.3 : 0.5 }}
             className="space-y-8"
           >
             <div className="text-center mb-8">
@@ -707,14 +716,15 @@ export default function App() {
       <AnimatedDecorations />
 
       <div className="w-full max-w-3xl relative z-10">
-        <AnimatePresence mode="wait" initial={false} custom={direction}>
+        <AnimatePresence mode="wait" custom={direction}>
           {!isCustomStep ? (
             <motion.div
               key={currentStep}
               custom={direction}
-              initial={{ opacity: 0, x: direction * 100 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: direction * -100 }}
+              variants={SLIDE_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
               transition={{ duration: 0.3 }}
               className="space-y-8"
             >
@@ -773,9 +783,10 @@ export default function App() {
             <motion.div
               key="custom"
               custom={direction}
-              initial={{ opacity: 0, x: direction * 100 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: direction * -100 }}
+              variants={SLIDE_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
               transition={{ duration: 0.3 }}
               className="space-y-8"
             >
