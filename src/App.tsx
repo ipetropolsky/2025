@@ -121,6 +121,61 @@ const BANNER_CRT_VARIANTS = {
   },
 };
 
+// Боковые эмодзи показываем только там, где поля свободны от центральной колонки
+const AnimatedDecorations = () => (
+  <>
+    <motion.div
+      animate={{ y: [0, -20, 0] }}
+      transition={{ duration: 3, repeat: Infinity }}
+      className="absolute top-10 left-10 text-6xl opacity-30"
+    >
+      ✨
+    </motion.div>
+    <motion.div
+      animate={{ y: [0, -15, 0] }}
+      transition={{ duration: 3.5, repeat: Infinity }}
+      className="absolute top-[36%] left-6 hidden text-6xl opacity-30 lg:block"
+    >
+      👾
+    </motion.div>
+    <motion.div
+      animate={{ rotate: [-10, 10, -10] }}
+      transition={{ duration: 3, repeat: Infinity }}
+      className="absolute top-[62%] left-12 hidden text-6xl opacity-30 lg:block"
+    >
+      🥂
+    </motion.div>
+    <motion.div
+      animate={{ rotate: [0, 360] }}
+      transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+      className="absolute bottom-20 left-20 text-6xl opacity-30"
+    >
+      ❄️
+    </motion.div>
+    <motion.div
+      animate={{ y: [0, 20, 0] }}
+      transition={{ duration: 4, repeat: Infinity }}
+      className="absolute top-20 right-20 text-6xl opacity-30"
+    >
+      🎁
+    </motion.div>
+    <motion.div
+      animate={{ scale: [1, 1.15, 1] }}
+      transition={{ duration: 2.5, repeat: Infinity }}
+      className="absolute top-1/2 right-8 hidden text-6xl opacity-30 lg:block"
+    >
+      🦾
+    </motion.div>
+    <motion.div
+      animate={{ scale: [1, 1.2, 1] }}
+      transition={{ duration: 2, repeat: Infinity }}
+      className="absolute bottom-10 right-10 text-6xl opacity-30"
+    >
+      🎄
+    </motion.div>
+  </>
+);
+
 export default function App() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
@@ -410,35 +465,7 @@ export default function App() {
   if (showWelcome) {
     return (
       <div className="min-h-screen bg-[#0a0a1a] text-white flex items-center justify-center p-4 relative overflow-hidden">
-        {/* Анимированные декоративные элементы */}
-        <motion.div
-          animate={{ y: [0, -20, 0] }}
-          transition={{ duration: 3, repeat: Infinity }}
-          className="absolute top-10 left-10 text-6xl opacity-30"
-        >
-          ✨
-        </motion.div>
-        <motion.div
-          animate={{ y: [0, 20, 0] }}
-          transition={{ duration: 4, repeat: Infinity }}
-          className="absolute top-20 right-20 text-6xl opacity-30"
-        >
-          🎁
-        </motion.div>
-        <motion.div
-          animate={{ rotate: [0, 360] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-20 left-20 text-6xl opacity-30"
-        >
-          ❄️
-        </motion.div>
-        <motion.div
-          animate={{ scale: [1, 1.2, 1] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="absolute bottom-10 right-10 text-6xl opacity-30"
-        >
-          🎄
-        </motion.div>
+        <AnimatedDecorations />
 
 
         <div ref={welcomeColumnRef} className="w-full max-w-3xl relative z-10">
@@ -539,7 +566,10 @@ export default function App() {
         {/* Декоративные элементы */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-10 left-10 text-6xl opacity-20">✨</div>
+          <div className="absolute top-[36%] left-6 hidden text-6xl opacity-20 xl:block">👾</div>
+          <div className="absolute top-[62%] left-12 hidden text-6xl opacity-20 xl:block">🥂</div>
           <div className="absolute top-20 right-20 text-6xl opacity-20">🎁</div>
+          <div className="absolute top-1/2 right-8 hidden text-6xl opacity-20 xl:block">🦾</div>
           <div className="absolute bottom-20 left-20 text-6xl opacity-20">❄️</div>
           <div className="absolute bottom-10 right-10 text-6xl opacity-20">🎄</div>
         </div>
@@ -666,35 +696,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0a0a1a] text-white flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Анимированные декоративные элементы */}
-      <motion.div
-        animate={{ y: [0, -20, 0] }}
-        transition={{ duration: 3, repeat: Infinity }}
-        className="absolute top-10 left-10 text-6xl opacity-30"
-      >
-        ✨
-      </motion.div>
-      <motion.div
-        animate={{ y: [0, 20, 0] }}
-        transition={{ duration: 4, repeat: Infinity }}
-        className="absolute top-20 right-20 text-6xl opacity-30"
-      >
-        🎁
-      </motion.div>
-      <motion.div
-        animate={{ rotate: [0, 360] }}
-        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-        className="absolute bottom-20 left-20 text-6xl opacity-30"
-      >
-        ❄️
-      </motion.div>
-      <motion.div
-        animate={{ scale: [1, 1.2, 1] }}
-        transition={{ duration: 2, repeat: Infinity }}
-        className="absolute bottom-10 right-10 text-6xl opacity-30"
-      >
-        🎄
-      </motion.div>
+      <AnimatedDecorations />
 
       <div className="w-full max-w-3xl relative z-10">
         <AnimatePresence mode="wait" initial={false} custom={direction}>
