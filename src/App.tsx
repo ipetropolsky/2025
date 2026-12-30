@@ -367,7 +367,9 @@ export default function App() {
               </h1>
 
               <p className="pixel-subtitle text-white/80 mt-4">
-                Подведите итоги года и поделитесь ими с друзьями
+                Подведите итоги&nbsp;года
+                <br className="hidden md:block" />
+                {' '}и&nbsp;поделитесь ими с&nbsp;друзьями
               </p>
             </div>
 
