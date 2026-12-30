@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Share2, Sparkles } from 'lucide-react';
 
@@ -65,14 +65,14 @@ const QUESTIONS: Question[] = [
   { id: 12, text: 'Топ желаний в 2026', type: 'multiple' },
 ];
 
-const PREVIOUS_YEAR_STORAGE_KEY = 'yearReview2025';
-const PREVIOUS_YEAR_PATH = '/2025/';
+const NEXT_YEAR_STORAGE_KEY = 'yearReview2026';
+const NEXT_YEAR_PATH = '/2026/';
 
 // В LS лежит тот же base64, что и в ?data=, поэтому ссылка ведёт сразу на результаты
-const getPreviousYearUrl = (): string | null => {
+const getNextYearUrl = (): string | null => {
   try {
-    const saved = localStorage.getItem(PREVIOUS_YEAR_STORAGE_KEY);
-    return saved === null ? null : `${PREVIOUS_YEAR_PATH}?data=${saved}`;
+    const saved = localStorage.getItem(NEXT_YEAR_STORAGE_KEY);
+    return saved === null ? null : `${NEXT_YEAR_PATH}?data=${saved}`;
   } catch {
     return null;
   }
@@ -191,6 +191,76 @@ const AnimatedDecorations = () => {
   );
 };
 
+interface NextYearBannerProps {
+  isOpen: boolean;
+  href: string;
+  sparkTop: number;
+  bannerRef?: RefObject<HTMLDivElement>;
+  onClose: () => void;
+}
+
+// Баннер-ссылка на итоги следующего года, если они уже есть в этом браузере
+const NextYearBanner = ({ isOpen, href, sparkTop, bannerRef, onClose }: NextYearBannerProps) => (
+  <AnimatePresence initial={false}>
+    {isOpen && (
+      <motion.div initial="off" animate="on" exit="exit" className="relative">
+        <motion.div variants={BANNER_SLOT_VARIANTS} className="next-year-slot">
+          <motion.div ref={bannerRef} variants={BANNER_CRT_VARIANTS} className="next-year-banner">
+            <div className="next-year-banner__text">
+              Похоже, тут{' '}
+              <a href={href} className="next-year-banner__link">
+                ваши итоги 2026
+              </a>
+              <span className="next-year-banner__note">(spoiler alert)</span>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Закрыть"
+              className="next-year-banner__close"
+            >
+              <svg viewBox="0 0 7 7" className="next-year-banner__cross" aria-hidden="true">
+                <path d="M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z" />
+              </svg>
+            </button>
+          </motion.div>
+        </motion.div>
+        <motion.div variants={BANNER_GAP_VARIANTS} />
+
+        {/* Мигающая точка с лучами перед включением экрана */}
+        <div className="next-year-spark" style={{ top: sparkTop }}>
+          <motion.div variants={BANNER_SPARK_VARIANTS} className="next-year-spark__dot">
+            <span className="next-year-spark__ray next-year-spark__ray--h" />
+            <span className="next-year-spark__ray next-year-spark__ray--v" />
+            <span className="next-year-spark__ray next-year-spark__ray--d1" />
+            <span className="next-year-spark__ray next-year-spark__ray--d2" />
+          </motion.div>
+        </div>
+      </motion.div>
+    )}
+  </AnimatePresence>
+);
+
+// На странице результатов контент не центрируется по высоте, поэтому точка вспыхивает прямо в центре баннера
+const ResultsNextYearBanner = ({ href }: { href: string | null }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [sparkTop, setSparkTop] = useState(0);
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!href) return;
+    const timer = window.setTimeout(() => setIsOpen(true), 2000);
+    return () => window.clearTimeout(timer);
+  }, [href]);
+
+  useLayoutEffect(() => {
+    if (isOpen && bannerRef.current) setSparkTop(bannerRef.current.offsetHeight / 2);
+  }, [isOpen]);
+
+  if (!href) return null;
+  return <NextYearBanner isOpen={isOpen} href={href} sparkTop={sparkTop} bannerRef={bannerRef} onClose={() => setIsOpen(false)} />;
+};
+
 export default function App() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
@@ -209,7 +279,7 @@ export default function App() {
   const [userName, setUserName] = useState<string>('');
   const [showWelcome, setShowWelcome] = useState(true);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [previousYearUrl] = useState(getPreviousYearUrl);
+  const [nextYearUrl] = useState(getNextYearUrl);
   const [isBannerOpen, setIsBannerOpen] = useState(false);
   const [bannerSparkTop, setBannerSparkTop] = useState(0);
   const welcomeColumnRef = useRef<HTMLDivElement>(null);
@@ -235,10 +305,10 @@ export default function App() {
   }, [isBannerOpen]);
 
   useEffect(() => {
-    if (!previousYearUrl) return;
+    if (!nextYearUrl) return;
     const timer = window.setTimeout(() => setIsBannerOpen(true), 2000);
     return () => window.clearTimeout(timer);
-  }, [previousYearUrl]);
+  }, [nextYearUrl]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -496,6 +566,8 @@ export default function App() {
         </div>
 
         <div className="container mx-auto px-4 py-12 max-w-4xl relative z-10">
+          <ResultsNextYearBanner href={nextYearUrl} />
+
           <motion.h1
             initial={{ opacity: 0, y: -50 }}
             animate={{ opacity: 1, y: 0 }}
@@ -632,44 +704,13 @@ export default function App() {
             exit="exit"
             transition={{ duration: 0.3 }}
           >
-          <AnimatePresence initial={false}>
-            {isBannerOpen && (
-              <motion.div initial="off" animate="on" exit="exit" className="relative">
-                <motion.div variants={BANNER_SLOT_VARIANTS} className="previous-year-slot">
-                  <motion.div ref={bannerRef} variants={BANNER_CRT_VARIANTS} className="previous-year-banner">
-                    <div className="previous-year-banner__text">
-                      Похоже, тут{' '}
-                      <a href={previousYearUrl ?? PREVIOUS_YEAR_PATH} className="previous-year-banner__link">
-                        ваши итоги 2025
-                      </a>
-                      <span className="previous-year-banner__note">(это не точно)</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsBannerOpen(false)}
-                      aria-label="Закрыть"
-                      className="previous-year-banner__close"
-                    >
-                      <svg viewBox="0 0 7 7" className="previous-year-banner__cross" aria-hidden="true">
-                        <path d="M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z" />
-                      </svg>
-                    </button>
-                  </motion.div>
-                </motion.div>
-                <motion.div variants={BANNER_GAP_VARIANTS} />
-
-                {/* Мигающая точка с лучами перед включением экрана */}
-                <div className="previous-year-spark" style={{ top: bannerSparkTop }}>
-                  <motion.div variants={BANNER_SPARK_VARIANTS} className="previous-year-spark__dot">
-                    <span className="previous-year-spark__ray previous-year-spark__ray--h" />
-                    <span className="previous-year-spark__ray previous-year-spark__ray--v" />
-                    <span className="previous-year-spark__ray previous-year-spark__ray--d1" />
-                    <span className="previous-year-spark__ray previous-year-spark__ray--d2" />
-                  </motion.div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <NextYearBanner
+            isOpen={isBannerOpen}
+            href={nextYearUrl ?? NEXT_YEAR_PATH}
+            sparkTop={bannerSparkTop}
+            bannerRef={bannerRef}
+            onClose={() => setIsBannerOpen(false)}
+          />
 
           <motion.div
             initial={direction < 0 ? false : { opacity: 0, y: 50 }}
@@ -679,7 +720,7 @@ export default function App() {
           >
             <div className="text-center mb-8">
               <h1 className="pixel-title text-[#ffd700]">
-                ИТОГИ ГОДА 2026
+                ИТОГИ ГОДА 2025
               </h1>
 
               <p className="pixel-subtitle text-white/80 mt-4">

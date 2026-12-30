@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: '/2026/',
+  base: '/2025/',
   server: {
     port: 3000,
     host: true,
