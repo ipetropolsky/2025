@@ -125,50 +125,50 @@ const BANNER_CRT_VARIANTS = {
 const AnimatedDecorations = () => (
   <>
     <motion.div
-      animate={{ y: [0, -20, 0] }}
-      transition={{ duration: 3, repeat: Infinity }}
+      animate={{ y: [0, -20, 0], scale: [1, 1.25, 1] }}
+      transition={{ y: { duration: 3, repeat: Infinity }, scale: { duration: 18, repeat: Infinity } }}
       className="absolute top-10 left-10 text-6xl opacity-30"
     >
       ✨
     </motion.div>
     <motion.div
-      animate={{ y: [0, -15, 0] }}
-      transition={{ duration: 3.5, repeat: Infinity }}
+      animate={{ rotate: [-12, 12, -12], scale: [1, 1.2, 1] }}
+      transition={{ rotate: { duration: 3.5, repeat: Infinity }, scale: { duration: 25, repeat: Infinity } }}
       className="absolute top-[19%] left-[6%] text-6xl opacity-30 lg:top-[36%] lg:left-[10%]"
     >
       👾
     </motion.div>
     <motion.div
-      animate={{ rotate: [-10, 10, -10] }}
-      transition={{ duration: 3, repeat: Infinity }}
+      animate={{ scale: [1, 1.2, 1], rotate: [-10, 10, -10] }}
+      transition={{ scale: { duration: 2.5, repeat: Infinity }, rotate: { duration: 20, repeat: Infinity } }}
       className="absolute top-[14%] left-[44%] text-6xl opacity-30 lg:top-[62%] lg:left-[14%]"
     >
       🥂
     </motion.div>
     <motion.div
-      animate={{ rotate: [0, 360] }}
-      transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-      className="absolute bottom-20 left-20 text-6xl opacity-30"
+      animate={{ scale: [1, 1.25, 1], rotate: [0, 360] }}
+      transition={{ scale: { duration: 3, repeat: Infinity }, rotate: { duration: 30, repeat: Infinity, ease: 'linear' } }}
+      className="absolute bottom-6 left-6 text-6xl opacity-30"
     >
       ❄️
     </motion.div>
     <motion.div
-      animate={{ y: [0, 20, 0] }}
-      transition={{ duration: 4, repeat: Infinity }}
+      animate={{ y: [0, 20, 0], scale: [1, 1.2, 1] }}
+      transition={{ y: { duration: 4, repeat: Infinity }, scale: { duration: 22, repeat: Infinity } }}
       className="absolute top-20 right-20 text-6xl opacity-30"
     >
       🎁
     </motion.div>
     <motion.div
-      animate={{ scale: [1, 1.15, 1] }}
-      transition={{ duration: 2.5, repeat: Infinity }}
+      animate={{ scale: [1, 1.15, 1], y: [0, -15, 0] }}
+      transition={{ scale: { duration: 2.5, repeat: Infinity }, y: { duration: 20, repeat: Infinity } }}
       className="absolute bottom-[17%] right-[30%] text-6xl opacity-30 lg:bottom-auto lg:top-1/2 lg:right-[11%]"
     >
       🦾
     </motion.div>
     <motion.div
-      animate={{ scale: [1, 1.2, 1] }}
-      transition={{ duration: 2, repeat: Infinity }}
+      animate={{ scale: [1, 1.2, 1], rotate: [-6, 6, -6] }}
+      transition={{ scale: { duration: 2, repeat: Infinity }, rotate: { duration: 15, repeat: Infinity } }}
       className="absolute bottom-10 right-10 text-6xl opacity-30"
     >
       🎄
