@@ -68,13 +68,12 @@ const QUESTIONS: Question[] = [
 const NEXT_YEAR_STORAGE_KEY = 'yearReview2026';
 const NEXT_YEAR_PATH = '/2026/';
 
-// В LS лежит тот же base64, что и в ?data=, поэтому ссылка ведёт сразу на результаты
-const getNextYearUrl = (): string | null => {
+// Ссылка без ?data=: 2026 сам откроет форму или результаты, если опрос уже пройден
+const hasNextYearData = (): boolean => {
   try {
-    const saved = localStorage.getItem(NEXT_YEAR_STORAGE_KEY);
-    return saved === null ? null : `${NEXT_YEAR_PATH}?data=${saved}`;
+    return localStorage.getItem(NEXT_YEAR_STORAGE_KEY) !== null;
   } catch {
-    return null;
+    return false;
   }
 };
 
@@ -242,23 +241,23 @@ const NextYearBanner = ({ isOpen, href, sparkTop, bannerRef, onClose }: NextYear
 );
 
 // На странице результатов контент не центрируется по высоте, поэтому точка вспыхивает прямо в центре баннера
-const ResultsNextYearBanner = ({ href }: { href: string | null }) => {
+const ResultsNextYearBanner = ({ isAvailable }: { isAvailable: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [sparkTop, setSparkTop] = useState(0);
   const bannerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!href) return;
+    if (!isAvailable) return;
     const timer = window.setTimeout(() => setIsOpen(true), 2000);
     return () => window.clearTimeout(timer);
-  }, [href]);
+  }, [isAvailable]);
 
   useLayoutEffect(() => {
     if (isOpen && bannerRef.current) setSparkTop(bannerRef.current.offsetHeight / 2);
   }, [isOpen]);
 
-  if (!href) return null;
-  return <NextYearBanner isOpen={isOpen} href={href} sparkTop={sparkTop} bannerRef={bannerRef} onClose={() => setIsOpen(false)} />;
+  if (!isAvailable) return null;
+  return <NextYearBanner isOpen={isOpen} href={NEXT_YEAR_PATH} sparkTop={sparkTop} bannerRef={bannerRef} onClose={() => setIsOpen(false)} />;
 };
 
 export default function App() {
@@ -279,7 +278,7 @@ export default function App() {
   const [userName, setUserName] = useState<string>('');
   const [showWelcome, setShowWelcome] = useState(true);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [nextYearUrl] = useState(getNextYearUrl);
+  const [hasNextYear] = useState(hasNextYearData);
   const [isBannerOpen, setIsBannerOpen] = useState(false);
   const [bannerSparkTop, setBannerSparkTop] = useState(0);
   const welcomeColumnRef = useRef<HTMLDivElement>(null);
@@ -305,10 +304,10 @@ export default function App() {
   }, [isBannerOpen]);
 
   useEffect(() => {
-    if (!nextYearUrl) return;
+    if (!hasNextYear) return;
     const timer = window.setTimeout(() => setIsBannerOpen(true), 2000);
     return () => window.clearTimeout(timer);
-  }, [nextYearUrl]);
+  }, [hasNextYear]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -566,7 +565,7 @@ export default function App() {
         </div>
 
         <div className="container mx-auto px-4 py-12 max-w-4xl relative z-10">
-          <ResultsNextYearBanner href={nextYearUrl} />
+          <ResultsNextYearBanner isAvailable={hasNextYear} />
 
           <motion.h1
             initial={{ opacity: 0, y: -50 }}
@@ -706,7 +705,7 @@ export default function App() {
           >
           <NextYearBanner
             isOpen={isBannerOpen}
-            href={nextYearUrl ?? NEXT_YEAR_PATH}
+            href={NEXT_YEAR_PATH}
             sparkTop={bannerSparkTop}
             bannerRef={bannerRef}
             onClose={() => setIsBannerOpen(false)}
