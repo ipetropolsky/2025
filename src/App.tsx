@@ -537,7 +537,7 @@ export default function App() {
                   type="text"
                   value={userName}
                   onChange={e => setUserName(e.target.value)}
-                  className="pixel-input w-full bg-[#1a1a3e] text-white border-4 border-[#4a4aff] p-6 focus:border-[#ffd700] outline-none"
+                  className="pixel-input w-full bg-[#1a1a3e] text-white border-4 border-[#5a5aa8] p-6 focus:border-[#ffd700] outline-none"
                   placeholder="Введите ваше имя..."
                   autoFocus
                   onKeyPress={handleKeyPressName}
@@ -548,7 +548,7 @@ export default function App() {
                 <button
                   onClick={handleNameSubmit}
                   disabled={!userName.trim()}
-                  className="pixel-button bg-[#4a4aff] hover:bg-[#6a6aff] disabled:opacity-30 disabled:cursor-not-allowed text-white px-6 py-4 border-4 border-white transition-all hover:scale-105"
+                  className="pixel-button bg-[#5a5aa8] hover:bg-[#7070b8] disabled:opacity-30 disabled:cursor-not-allowed text-white px-6 py-4 border-4 border-[#c8c8e0] transition-all hover:scale-105"
                 >
                   Подвести итоги {'>'}
                 </button>
@@ -641,7 +641,7 @@ export default function App() {
             {viewMode ? (
               <button
                 onClick={handleStartOwn}
-                className="pixel-button bg-[#4a4aff] hover:bg-[#6a6aff] text-white px-8 py-4 border-4 border-white transition-all hover:scale-105"
+                className="pixel-button bg-[#5a5aa8] hover:bg-[#7070b8] text-white px-8 py-4 border-4 border-[#c8c8e0] transition-all hover:scale-105"
               >
                 <Sparkles className="inline mr-2" />
                 Подвести свои итоги
@@ -649,7 +649,7 @@ export default function App() {
             ) : (
               <button
                 onClick={handleShare}
-                className="pixel-button bg-[#4a4aff] hover:bg-[#6a6aff] text-white px-8 py-4 border-4 border-white transition-all hover:scale-105"
+                className="pixel-button bg-[#5a5aa8] hover:bg-[#7070b8] text-white px-8 py-4 border-4 border-[#c8c8e0] transition-all hover:scale-105"
               >
                 <Share2 className="inline mr-2" style={{ marginTop: -5 }} />{' '}
                 Поделиться
@@ -676,11 +676,11 @@ export default function App() {
                   value={shareUrl}
                   readOnly
                   onFocus={(e) => e.target.select()}
-                  className="w-full h-24 bg-[#0a0a1a] text-white border-2 border-white p-3 pixel-answer text-sm resize-none outline-none focus:border-[#ffd700]"
+                  className="w-full h-24 bg-[#0a0a1a] text-white border-2 border-[#c8c8e0] p-3 pixel-answer text-sm resize-none outline-none focus:border-[#ffd700]"
                 />
                 <button
                   onClick={() => setShowSharePopup(false)}
-                  className="pixel-button bg-[#4a4aff] hover:bg-[#6a6aff] text-white px-6 py-3 mt-6 border-2 border-white w-full"
+                  className="pixel-button bg-[#5a5aa8] hover:bg-[#7070b8] text-white px-6 py-3 mt-6 border-2 border-[#c8c8e0] w-full"
                 >
                   Закрыть
                 </button>
@@ -723,7 +723,7 @@ export default function App() {
                     type="text"
                     value={answers[currentQuestion.id]?.[0] || ''}
                     onChange={e => handleAnswerChange(currentQuestion.id, e.target.value, 0)}
-                    className="pixel-input w-full bg-[#1a1a3e] text-white border-4 border-[#4a4aff] p-6 focus:border-[#ffd700] outline-none"
+                    className="pixel-input w-full bg-[#1a1a3e] text-white border-4 border-[#5a5aa8] p-6 focus:border-[#ffd700] outline-none"
                     placeholder="Ваш ответ..."
                     autoFocus
                     onKeyPress={e => handleKeyPress(e, currentQuestion.id)}
@@ -736,7 +736,7 @@ export default function App() {
                         type="text"
                         value={answers[currentQuestion!.id]?.[index] || ''}
                         onChange={e => handleAnswerChange(currentQuestion!.id, e.target.value, index)}
-                        className="pixel-input w-full bg-[#1a1a3e] text-white border-4 border-[#4a4aff] p-4 focus:border-[#ffd700] outline-none"
+                        className="pixel-input w-full bg-[#1a1a3e] text-white border-4 border-[#5a5aa8] p-4 focus:border-[#ffd700] outline-none"
                         placeholder={`${index + 1}. Вариант`}
                         autoFocus={index === 0}
                       />
@@ -749,14 +749,14 @@ export default function App() {
                 <button
                   onClick={handlePrev}
                   disabled={currentStep === 0}
-                  className="pixel-button bg-[#4a4aff] hover:bg-[#6a6aff] disabled:opacity-30 disabled:cursor-not-allowed text-white px-6 py-4 border-4 border-white transition-all hover:scale-105"
+                  className="pixel-button bg-[#5a5aa8] hover:bg-[#7070b8] disabled:opacity-30 disabled:cursor-not-allowed text-white px-6 py-4 border-4 border-[#c8c8e0] transition-all hover:scale-105"
                 >
                   {'<'} Назад
                 </button>
 
                 <button
                   onClick={handleNext}
-                  className="pixel-button bg-[#4a4aff] hover:bg-[#6a6aff] text-white px-6 py-4 border-4 border-white transition-all hover:scale-105"
+                  className="pixel-button bg-[#5a5aa8] hover:bg-[#7070b8] text-white px-6 py-4 border-4 border-[#c8c8e0] transition-all hover:scale-105"
                 >
                   {hasCurrentAnswer() ? (currentStep === QUESTIONS.length - 1 ? 'Далее >' : 'Дальше >') : 'Пропустить >'}
                 </button>
@@ -787,7 +787,7 @@ export default function App() {
                     type="text"
                     value={tempCustomQuestion}
                     onChange={e => setTempCustomQuestion(e.target.value)}
-                    className="pixel-input w-full bg-[#1a1a3e] text-white border-4 border-[#ff69b4] p-6 focus:border-[#ffd700] outline-none"
+                    className="pixel-input w-full bg-[#1a1a3e] text-white border-4 border-[#b0709a] p-6 focus:border-[#ffd700] outline-none"
                     placeholder="Название номинации..."
                     autoFocus
                   />
@@ -795,14 +795,14 @@ export default function App() {
                     type="text"
                     value={tempCustomAnswer}
                     onChange={e => setTempCustomAnswer(e.target.value)}
-                    className="pixel-input w-full bg-[#1a1a3e] text-white border-4 border-[#ff69b4] p-6 focus:border-[#ffd700] outline-none"
+                    className="pixel-input w-full bg-[#1a1a3e] text-white border-4 border-[#b0709a] p-6 focus:border-[#ffd700] outline-none"
                     placeholder="Ваш ответ..."
                     onKeyPress={e => e.key === 'Enter' && handleAddCustomQuestion()}
                   />
                   <button
                     onClick={handleAddCustomQuestion}
                     disabled={!tempCustomQuestion.trim() || !tempCustomAnswer.trim()}
-                    className="pixel-button bg-[#ff69b4] hover:bg-[#ff88cc] disabled:opacity-30 disabled:cursor-not-allowed text-white px-6 py-4 border-4 border-white w-full transition-all hover:scale-105"
+                    className="pixel-button bg-[#b0709a] hover:bg-[#c088aa] disabled:opacity-30 disabled:cursor-not-allowed text-white px-6 py-4 border-4 border-[#c8c8e0] w-full transition-all hover:scale-105"
                   >
                     + Добавить номинацию
                   </button>
@@ -824,14 +824,14 @@ export default function App() {
               <div className="flex justify-between items-center mt-12">
                 <button
                   onClick={handlePrev}
-                  className="pixel-button bg-[#4a4aff] hover:bg-[#6a6aff] text-white px-6 py-4 border-4 border-white transition-all hover:scale-105"
+                  className="pixel-button bg-[#5a5aa8] hover:bg-[#7070b8] text-white px-6 py-4 border-4 border-[#c8c8e0] transition-all hover:scale-105"
                 >
                   {'<'} Назад
                 </button>
 
                 <button
                   onClick={() => setShowResults(true)}
-                  className="pixel-button bg-[#4a4aff] hover:bg-[#6a6aff] text-white px-6 py-4 border-4 border-white transition-all hover:scale-105"
+                  className="pixel-button bg-[#5a5aa8] hover:bg-[#7070b8] text-white px-6 py-4 border-4 border-[#c8c8e0] transition-all hover:scale-105"
                 >
                   Показать результаты <Sparkles className="inline" style={{marginTop: -5}} />
                 </button>
