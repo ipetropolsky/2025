@@ -134,14 +134,14 @@ const AnimatedDecorations = () => (
     <motion.div
       animate={{ y: [0, -15, 0] }}
       transition={{ duration: 3.5, repeat: Infinity }}
-      className="absolute top-[36%] left-[10%] hidden text-6xl opacity-30 lg:block"
+      className="absolute top-[19%] left-[6%] text-6xl opacity-30 lg:top-[36%] lg:left-[10%]"
     >
       👾
     </motion.div>
     <motion.div
       animate={{ rotate: [-10, 10, -10] }}
       transition={{ duration: 3, repeat: Infinity }}
-      className="absolute top-[62%] left-[14%] hidden text-6xl opacity-30 lg:block"
+      className="absolute top-[14%] left-[44%] text-6xl opacity-30 lg:top-[62%] lg:left-[14%]"
     >
       🥂
     </motion.div>
@@ -162,7 +162,7 @@ const AnimatedDecorations = () => (
     <motion.div
       animate={{ scale: [1, 1.15, 1] }}
       transition={{ duration: 2.5, repeat: Infinity }}
-      className="absolute top-1/2 right-[11%] hidden text-6xl opacity-30 lg:block"
+      className="absolute bottom-[17%] right-[30%] text-6xl opacity-30 lg:bottom-auto lg:top-1/2 lg:right-[11%]"
     >
       🦾
     </motion.div>
