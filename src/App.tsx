@@ -232,7 +232,7 @@ const NextYearBanner = ({ isOpen, link, sparkTop, bannerRef, onClose }: NextYear
               ) : (
                 <>
                   <a href={link.href} className="next-year-banner__link">
-                    Итоги 2026
+                    Итоги года 2026
                   </a>{' '}
                   сами себя не&nbsp;подведут
                 </>
