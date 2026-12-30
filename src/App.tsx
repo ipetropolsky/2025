@@ -168,15 +168,8 @@ const createDecorationMotion = () => {
 };
 
 const DECORATIONS = [
-  { emoji: '✨', className: 'absolute top-10 left-10 text-6xl opacity-30' },
-  { emoji: '👾', className: 'absolute top-[19%] left-[6%] text-6xl opacity-30 lg:top-[36%] lg:left-[10%]' },
-  { emoji: '🥂', className: 'absolute top-[14%] left-[44%] text-6xl opacity-30 lg:top-[62%] lg:left-[14%]' },
-  { emoji: '🎁', className: 'absolute top-20 right-20 text-6xl opacity-30' },
-  {
-    emoji: '🦾',
-    className:
-      'absolute bottom-[17%] right-[30%] text-6xl opacity-30 lg:bottom-auto lg:top-1/2 lg:right-[11%]',
-  },
+  { emoji: '👾', className: 'absolute top-10 left-10 text-6xl opacity-30' },
+  { emoji: '🎮', className: 'absolute top-20 right-20 text-6xl opacity-30' },
   { emoji: '🎄', className: 'absolute bottom-10 right-10 text-6xl opacity-30' },
 ];
 
@@ -199,7 +192,7 @@ const AnimatedDecorations = () => {
         }}
         className="absolute bottom-6 left-6 text-6xl opacity-30"
       >
-        ❄️
+        ⭐
       </motion.div>
     </>
   );
@@ -579,12 +572,9 @@ export default function App() {
       <div className="min-h-screen bg-[#0a0a1a] text-white relative overflow-hidden">
         {/* Декоративные элементы */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-10 left-10 text-6xl opacity-20">✨</div>
-          <div className="absolute top-[36%] left-[10%] hidden text-6xl opacity-20 xl:block">👾</div>
-          <div className="absolute top-[62%] left-[14%] hidden text-6xl opacity-20 xl:block">🥂</div>
-          <div className="absolute top-20 right-20 text-6xl opacity-20">🎁</div>
-          <div className="absolute top-1/2 right-[11%] hidden text-6xl opacity-20 xl:block">🦾</div>
-          <div className="absolute bottom-20 left-20 text-6xl opacity-20">❄️</div>
+          <div className="absolute top-10 left-10 text-6xl opacity-20">👾</div>
+          <div className="absolute top-20 right-20 text-6xl opacity-20">🎮</div>
+          <div className="absolute bottom-20 left-20 text-6xl opacity-20">⭐</div>
           <div className="absolute bottom-10 right-10 text-6xl opacity-20">🎄</div>
         </div>
 
