@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Share2, Sparkles } from 'lucide-react';
 
@@ -65,6 +65,62 @@ const QUESTIONS: Question[] = [
   { id: 12, text: 'Топ желаний в 2026', type: 'multiple' },
 ];
 
+const PREVIOUS_YEAR_STORAGE_KEY = 'yearReview2025';
+const PREVIOUS_YEAR_URL = '/2025/';
+
+const hasPreviousYearData = (): boolean => {
+  try {
+    return localStorage.getItem(PREVIOUS_YEAR_STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+};
+
+// Включение и выключение «лампового экрана»: точка вспыхивает, потом разворачивается линия, потом экран
+const BANNER_SPARK_VARIANTS = {
+  off: { opacity: 0, scale: 0.5 },
+  on: {
+    opacity: [0, 1, 0.2, 1, 0.3, 1, 0],
+    scale: [0.5, 1, 0.8, 1.1, 0.9, 1.2, 0.2],
+    transition: { duration: 0.8, ease: 'linear' as const },
+  },
+  exit: { opacity: 0, transition: { duration: 0.1 } },
+};
+
+// Ступенчатая анимация «попиксельно»: значение меняется рывками, а не плавно
+const BANNER_STEPS = 8;
+const bannerStepped = (t: number): number => Math.floor(t * BANNER_STEPS) / BANNER_STEPS;
+
+// Слот под баннер раздвигает контент: высота слота и распорка под ним растут синхронно с разверткой
+const BANNER_GAP = 32;
+
+const BANNER_SLOT_VARIANTS = {
+  off: { height: 0 },
+  on: { height: 'auto', transition: { duration: 0.5, delay: 0.8, ease: bannerStepped } },
+  exit: { height: 0, transition: { duration: 0.4, ease: bannerStepped } },
+};
+
+const BANNER_GAP_VARIANTS = {
+  off: { height: 0 },
+  on: { height: BANNER_GAP, transition: { duration: 0.5, delay: 0.8, ease: bannerStepped } },
+  exit: { height: 0, transition: { duration: 0.4, ease: bannerStepped } },
+};
+
+// Развертка через clip-path, а не scale: текст внутри не сплющивается
+const BANNER_CRT_VARIANTS = {
+  off: { clipPath: 'inset(50% 50% 50% 50%)', filter: 'brightness(1)' },
+  on: {
+    clipPath: ['inset(50% 50% 50% 50%)', 'inset(48% 0% 48% 0%)', 'inset(0% 0% 0% 0%)'],
+    filter: ['brightness(4)', 'brightness(3)', 'brightness(1)'],
+    transition: { duration: 0.5, delay: 0.8, times: [0, 0.5, 1], ease: bannerStepped },
+  },
+  exit: {
+    clipPath: ['inset(0% 0% 0% 0%)', 'inset(48% 0% 48% 0%)', 'inset(50% 50% 50% 50%)'],
+    filter: ['brightness(1)', 'brightness(3)', 'brightness(4)'],
+    transition: { duration: 0.4, times: [0, 0.6, 1], ease: bannerStepped },
+  },
+};
+
 export default function App() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
@@ -83,6 +139,36 @@ export default function App() {
   const [userName, setUserName] = useState<string>('');
   const [showWelcome, setShowWelcome] = useState(true);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [showPreviousYearLink] = useState(hasPreviousYearData);
+  const [isBannerOpen, setIsBannerOpen] = useState(false);
+  const [bannerSparkTop, setBannerSparkTop] = useState(0);
+  const welcomeColumnRef = useRef<HTMLDivElement>(null);
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  // Точка вспыхивает там, где баннер окажется после раскрытия: контент по центру экрана сдвинется вверх
+  useLayoutEffect(() => {
+    const column = welcomeColumnRef.current;
+    const banner = bannerRef.current;
+    const container = column?.parentElement;
+    if (!isBannerOpen || !column || !banner || !container) return;
+
+    const containerStyle = getComputedStyle(container);
+    const padding = parseFloat(containerStyle.paddingTop) + parseFloat(containerStyle.paddingBottom);
+    const columnHeight = column.offsetHeight;
+    const newColumnHeight = columnHeight + banner.offsetHeight + BANNER_GAP;
+    const containerHeight = Math.max(window.innerHeight, container.offsetHeight);
+    const newContainerHeight = Math.max(window.innerHeight, newColumnHeight + padding);
+
+    const oldTop = (containerHeight - columnHeight) / 2;
+    const newTop = (newContainerHeight - newColumnHeight) / 2;
+    setBannerSparkTop(newTop - oldTop + banner.offsetHeight / 2);
+  }, [isBannerOpen]);
+
+  useEffect(() => {
+    if (!showPreviousYearLink) return;
+    const timer = window.setTimeout(() => setIsBannerOpen(true), 2000);
+    return () => window.clearTimeout(timer);
+  }, [showPreviousYearLink]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -354,7 +440,47 @@ export default function App() {
           🎄
         </motion.div>
 
-        <div className="w-full max-w-3xl relative z-10">
+
+        <div ref={welcomeColumnRef} className="w-full max-w-3xl relative z-10">
+          <AnimatePresence>
+            {isBannerOpen && (
+              <motion.div initial="off" animate="on" exit="exit" className="relative">
+                <motion.div variants={BANNER_SLOT_VARIANTS} className="previous-year-slot">
+                  <motion.div ref={bannerRef} variants={BANNER_CRT_VARIANTS} className="previous-year-banner">
+                    <div className="previous-year-banner__text">
+                      Похоже, тут{' '}
+                      <a href={PREVIOUS_YEAR_URL} className="previous-year-banner__link">
+                        ваши итоги 2025
+                      </a>
+                      <span className="previous-year-banner__note">(это не точно)</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsBannerOpen(false)}
+                      aria-label="Закрыть"
+                      className="previous-year-banner__close"
+                    >
+                      <svg viewBox="0 0 7 7" className="previous-year-banner__cross" aria-hidden="true">
+                        <path d="M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z" />
+                      </svg>
+                    </button>
+                  </motion.div>
+                </motion.div>
+                <motion.div variants={BANNER_GAP_VARIANTS} />
+
+                {/* Мигающая точка с лучами перед включением экрана */}
+                <div className="previous-year-spark" style={{ top: bannerSparkTop }}>
+                  <motion.div variants={BANNER_SPARK_VARIANTS} className="previous-year-spark__dot">
+                    <span className="previous-year-spark__ray previous-year-spark__ray--h" />
+                    <span className="previous-year-spark__ray previous-year-spark__ray--v" />
+                    <span className="previous-year-spark__ray previous-year-spark__ray--d1" />
+                    <span className="previous-year-spark__ray previous-year-spark__ray--d2" />
+                  </motion.div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
@@ -368,7 +494,7 @@ export default function App() {
 
               <p className="pixel-subtitle text-white/80 mt-4">
                 Подведите итоги&nbsp;года
-                <br className="hidden md:block" />
+                <br className="desktop-break" />
                 {' '}и&nbsp;поделитесь ими с&nbsp;друзьями
               </p>
             </div>
