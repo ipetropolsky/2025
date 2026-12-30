@@ -121,60 +121,66 @@ const BANNER_CRT_VARIANTS = {
   },
 };
 
+const SWING_VARIANTS = {
+  bob: { y: [0, -18, 0] },
+  tilt: { rotate: [-12, 12, -12] },
+};
+
+const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
+
+// У каждого эмодзи zoom и случайное покачивание или наклон: одна анимация основная, другая замедлена в 5–10 раз
+const createDecorationMotion = () => {
+  const swing = Math.random() < 0.5 ? 'bob' : 'tilt';
+  const zoomIsMain = Math.random() < 0.5;
+  const mainDuration = randomBetween(2, 4);
+  const slowDuration = mainDuration * randomBetween(5, 10);
+  const swingKey = swing === 'bob' ? 'y' : 'rotate';
+  return {
+    animate: { scale: [1, 1.2, 1], ...SWING_VARIANTS[swing] },
+    transition: {
+      scale: { duration: zoomIsMain ? mainDuration : slowDuration, repeat: Infinity },
+      [swingKey]: { duration: zoomIsMain ? slowDuration : mainDuration, repeat: Infinity },
+    },
+  };
+};
+
+const DECORATIONS = [
+  { emoji: '✨', className: 'absolute top-10 left-10 text-6xl opacity-30' },
+  { emoji: '👾', className: 'absolute top-[19%] left-[6%] text-6xl opacity-30 lg:top-[36%] lg:left-[10%]' },
+  { emoji: '🥂', className: 'absolute top-[14%] left-[44%] text-6xl opacity-30 lg:top-[62%] lg:left-[14%]' },
+  { emoji: '🎁', className: 'absolute top-20 right-20 text-6xl opacity-30' },
+  {
+    emoji: '🦾',
+    className:
+      'absolute bottom-[17%] right-[30%] text-6xl opacity-30 lg:bottom-auto lg:top-1/2 lg:right-[11%]',
+  },
+  { emoji: '🎄', className: 'absolute bottom-10 right-10 text-6xl opacity-30' },
+];
+
 // Боковые эмодзи показываем только там, где поля свободны от центральной колонки
-const AnimatedDecorations = () => (
-  <>
-    <motion.div
-      animate={{ y: [0, -20, 0], scale: [1, 1.25, 1] }}
-      transition={{ y: { duration: 3, repeat: Infinity }, scale: { duration: 18, repeat: Infinity } }}
-      className="absolute top-10 left-10 text-6xl opacity-30"
-    >
-      ✨
-    </motion.div>
-    <motion.div
-      animate={{ rotate: [-12, 12, -12], scale: [1, 1.2, 1] }}
-      transition={{ rotate: { duration: 3.5, repeat: Infinity }, scale: { duration: 25, repeat: Infinity } }}
-      className="absolute top-[19%] left-[6%] text-6xl opacity-30 lg:top-[36%] lg:left-[10%]"
-    >
-      👾
-    </motion.div>
-    <motion.div
-      animate={{ scale: [1, 1.2, 1], rotate: [-10, 10, -10] }}
-      transition={{ scale: { duration: 2.5, repeat: Infinity }, rotate: { duration: 20, repeat: Infinity } }}
-      className="absolute top-[14%] left-[44%] text-6xl opacity-30 lg:top-[62%] lg:left-[14%]"
-    >
-      🥂
-    </motion.div>
-    <motion.div
-      animate={{ scale: [1, 1.25, 1], rotate: [0, 360] }}
-      transition={{ scale: { duration: 3, repeat: Infinity }, rotate: { duration: 30, repeat: Infinity, ease: 'linear' } }}
-      className="absolute bottom-6 left-6 text-6xl opacity-30"
-    >
-      ❄️
-    </motion.div>
-    <motion.div
-      animate={{ y: [0, 20, 0], scale: [1, 1.2, 1] }}
-      transition={{ y: { duration: 4, repeat: Infinity }, scale: { duration: 22, repeat: Infinity } }}
-      className="absolute top-20 right-20 text-6xl opacity-30"
-    >
-      🎁
-    </motion.div>
-    <motion.div
-      animate={{ scale: [1, 1.15, 1], y: [0, -15, 0] }}
-      transition={{ scale: { duration: 2.5, repeat: Infinity }, y: { duration: 20, repeat: Infinity } }}
-      className="absolute bottom-[17%] right-[30%] text-6xl opacity-30 lg:bottom-auto lg:top-1/2 lg:right-[11%]"
-    >
-      🦾
-    </motion.div>
-    <motion.div
-      animate={{ scale: [1, 1.2, 1], rotate: [-6, 6, -6] }}
-      transition={{ scale: { duration: 2, repeat: Infinity }, rotate: { duration: 15, repeat: Infinity } }}
-      className="absolute bottom-10 right-10 text-6xl opacity-30"
-    >
-      🎄
-    </motion.div>
-  </>
-);
+const AnimatedDecorations = () => {
+  const [motions] = useState(() => DECORATIONS.map(createDecorationMotion));
+
+  return (
+    <>
+      {DECORATIONS.map(({ emoji, className }, index) => (
+        <motion.div key={emoji} {...motions[index]} className={className}>
+          {emoji}
+        </motion.div>
+      ))}
+      <motion.div
+        animate={{ scale: [1, 1.25, 1], rotate: [0, 360] }}
+        transition={{
+          scale: { duration: 3, repeat: Infinity },
+          rotate: { duration: 30, repeat: Infinity, ease: 'linear' },
+        }}
+        className="absolute bottom-6 left-6 text-6xl opacity-30"
+      >
+        ❄️
+      </motion.div>
+    </>
+  );
+};
 
 export default function App() {
   const [currentStep, setCurrentStep] = useState(0);
