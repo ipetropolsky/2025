@@ -170,7 +170,7 @@ const createDecorationMotion = () => {
 const DECORATIONS = [
   { emoji: '👾', className: 'absolute top-10 left-10 text-6xl opacity-30' },
   { emoji: '🎮', className: 'absolute top-20 right-20 text-6xl opacity-30' },
-  { emoji: '🎄', className: 'absolute bottom-10 right-10 text-6xl opacity-30' },
+  { emoji: '🎄', className: 'absolute bottom-14 right-14 text-6xl opacity-30' },
 ];
 
 // Боковые эмодзи показываем только там, где поля свободны от центральной колонки
@@ -190,7 +190,7 @@ const AnimatedDecorations = () => {
           scale: { duration: 3, repeat: Infinity },
           rotate: { duration: 30, repeat: Infinity, ease: 'linear' },
         }}
-        className="absolute bottom-6 left-6 text-6xl opacity-30"
+        className="absolute bottom-10 left-10 text-6xl opacity-30"
       >
         ⭐
       </motion.div>
@@ -575,7 +575,7 @@ export default function App() {
           <div className="absolute top-10 left-10 text-6xl opacity-20">👾</div>
           <div className="absolute top-20 right-20 text-6xl opacity-20">🎮</div>
           <div className="absolute bottom-20 left-20 text-6xl opacity-20">⭐</div>
-          <div className="absolute bottom-10 right-10 text-6xl opacity-20">🎄</div>
+          <div className="absolute bottom-14 right-14 text-6xl opacity-20">🎄</div>
         </div>
 
         <div className="container mx-auto px-4 py-12 max-w-4xl relative z-10">
