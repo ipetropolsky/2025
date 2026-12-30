@@ -298,22 +298,16 @@ const NextYearBanner = ({ isOpen, link, sparkTop, bannerRef, onClose }: NextYear
   </AnimatePresence>
 );
 
-// На странице результатов контент не центрируется по высоте, поэтому точка вспыхивает прямо в центре баннера
+// На странице результатов контент не центрируется по высоте и баннер растёт от верхней границы, поэтому точка вспыхивает именно там
 const ResultsNextYearBanner = ({ link }: { link: NextYearLink }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [sparkTop, setSparkTop] = useState(0);
-  const bannerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsOpen(true), 2000);
     return () => window.clearTimeout(timer);
   }, []);
 
-  useLayoutEffect(() => {
-    if (isOpen && bannerRef.current) setSparkTop(bannerRef.current.offsetHeight / 2);
-  }, [isOpen]);
-
-  return <NextYearBanner isOpen={isOpen} link={link} sparkTop={sparkTop} bannerRef={bannerRef} onClose={() => setIsOpen(false)} />;
+  return <NextYearBanner isOpen={isOpen} link={link} sparkTop={0} onClose={() => setIsOpen(false)} />;
 };
 
 export default function App() {
