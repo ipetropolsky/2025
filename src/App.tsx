@@ -582,7 +582,7 @@ export default function App() {
   };
 
   const handleStartOwn = () => {
-    window.location.href = window.location.origin + window.location.pathname;
+    window.location.href = NEXT_YEAR_PATH;
   };
 
   const handleNameSubmit = () => {
